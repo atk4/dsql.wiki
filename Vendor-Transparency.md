@@ -1,0 +1,3 @@
+This coding concept dictates that you do not try to fully "hide" a lower level library or vendor from developer. If you write your software exclusively for MySQL database, you should be able to use all it's features even if that would make your software incompatible with other vendors.
+
+DSQL does not make the choice for you. The code of DSQL is vendor-agnostic but it is not trying to pull all the vendors to the same common denominator. We care more about your individual experience and let you make your own choice.
