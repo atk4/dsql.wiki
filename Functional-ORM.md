@@ -177,7 +177,7 @@ Both examples above will update records in the database using "IN" condition.
 
 N.B.: To the argument saying that you can perform "UPDATE" using multi-table conditions, this may not be supported in all database vendors, e.g. [SQLite](http://stackoverflow.com/a/2509921) and main purpose of example is to demonstrate use of query building.
 
-# Conclusion
+## Active Record
 
 Above I was highlighting the differences between Classing ORM and Functional ORM. The common feature of both is ability to manipulate individual records (e.g. Active Record)
 
