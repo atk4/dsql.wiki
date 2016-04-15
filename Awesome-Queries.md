@@ -150,3 +150,39 @@ $q = $c->dsql()->table('dates');
 $q -> join($an, $q->expr('{} = DATE_FORMAT({}, "%Y-%m-%d")',['dates.date', 'r.created_at']));
 $q -> where($q->expr('{} between [] and []',['date','2015-01-01','2015-02-01']);
 ```
+
+## Implementing IF expressions
+
+Yii query builder is having trouble with supporting complex expressions: http://stackoverflow.com/q/23108065/204819 for the query like this:
+
+```
+SELECT
+  redeemedCodes.user_id AS user_id,
+  SUM(redeemedCodes.school_points) AS reportingTotalPoints, 
+  IF(
+    orderProduct.subject_message_link = 1 AND orderProduct.message != '',
+    CONCAT(subject.subject_name, ' ', orderProduct.message),
+    subject.subject_name
+  ) AS reportingSubjectName 
+FROM
+  `redeemed_codes` `redeemedCodes`
+```
+
+With DSQL you have some awesome tools at your disposal to avoid raw expressions and create
+query in a consistent way:
+
+```
+$q = $c->dsql()->table('redeemed_codes', 'redeemedCodes');
+$q->field('redeemedCodes.user_id', 'user_id');
+$q->field('sum(redeemedCodes.school_points)', 'reportingTotalPoints');
+$q->field(
+  $q->expr('IF([], CONCAT({}," ",{}), {})',
+    [
+      $q->andExpr()
+          ->where('orderProduct.subject_message_link',1)
+          ->where('orderProduct.message',!=,''),
+      'subject.subject_name', 'orderProduct.message',
+      'subject.subject_name'
+    ]
+  ), 'reportingSubjectName');
+```
