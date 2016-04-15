@@ -58,3 +58,53 @@ $q = $c->dsql()->table(
 )->field('count(*)');
 ```
 
+## Avoiding AND / OR hell
+
+In some queries you need to have AND/OR nested conditions and the way how "orWhere" method is implemented in some query builders make it difficult to produce a logical results. If you change the order of your "where" statement, you get a different result.
+
+DSQL is awesome because you can call "where" in any sequence and you always get the same result. So how would it deal with a query like described here: http://stackoverflow.com/q/22210447/204819?
+
+```
+select
+  count(*) as aggregate
+from
+  books 
+inner join
+  apartments on apartment_id = apartments.id 
+where (
+     (date_ini <= ? and date_fin > ?) 
+  or (date_ini < ? and date_fin >= ?) 
+  or (date_ini >= ? and date_fin <= ?)
+  ) and col1=?
+```
+
+This actually is quite simple in DSQL:
+
+```
+$q = $c->dsql()->table('books')->field('count(*)', 'aggregate');
+$q -> join('appartments.appartment_id');
+$q -> where(
+  $q->orExpr()
+    ->where( $q->andExpr()->where('date_ini<=',$di[1])->where('date_fin>',$df[1]) )
+    ->where( $q->andExpr()->where('date_ini<=',$di[2])->where('date_fin>',$df[2]) )
+    ->where( $q->andExpr()->where('date_ini<=',$di[3])->where('date_fin>',$df[3]) )
+);
+$q -> where('col1', $col);
+```
+
+The definition is much more simple and linear with DSQL and you can even easily implement a loop to define
+your date range conditions:
+
+```
+$q = $c->dsql()->table('books')->field('count(*)', 'aggregate');
+$q -> join('appartments.appartment_id');
+
+$date_range = $q->orExpr();
+for ($i=1; $i<=3; $i++) {
+  $date_range->where( $q->andExpr()->where('date_ini<=',$di[$i])->where('date_fin>',$df[$i]) )
+}
+
+$q -> where($date_range);
+$q -> where('col1', $col);
+```
+
