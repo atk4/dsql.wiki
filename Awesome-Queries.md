@@ -42,4 +42,19 @@ select count(*) from user where id in
 
 Using object for a sub-query gives more flexibility to developer.
 
-## header
+## Selecting from Sub-Query
+
+Sometimes you need to select result from another query, e.g:
+```
+SELECT COUNT(*) FROM 
+ (SELECT * FROM abc GROUP BY col1) AS a;
+```
+While other query builders struggle to offer an elegant solution (http://stackoverflow.com/a/24838367/204819), DSQL does offer awesomely simple way to do the task:
+
+```
+$q = $c->dsql()->table(
+    $q->dsql()->table('abc')->group('col1'),
+    'c'
+)->field('count(*)');
+```
+
