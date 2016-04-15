@@ -186,3 +186,39 @@ $q->field(
     ]
   ), 'reportingSubjectName');
 ```
+
+## Symfony query builderconditions
+
+Yet another developer in trouble and has to resort to raw queries in http://stackoverflow.com/questions/10290431/symfony2-query-builder-in-a-complex-way with the query:
+
+```
+SELECT
+  SUM(t.totaltime) AS total_time, u.id,
+  u.first_name, u.last_name, u.username, d.departmentName
+FROM
+  t
+LEFT JOIN
+  t.noteBy AS u
+LEFT JOIN
+  u.employeeDepartment AS d
+WHERE
+  t.noteBy = u.id
+  AND u.employeeDepartment = :dep
+  AND t.daydate BETWEEN :start AND :end
+  AND u.parentcompany = :pid
+HAVING
+  total_time > 0
+```
+
+With DSQL this can be built nicely:
+```
+$q = $c->dsql()->table('t');
+$q->field('sum(t.totaltime)','total_time');
+$q->field('u.id,u.first_name,u.last_name,u.username,d.departmentName');
+$q->join('t.noteBy', false, 'cross', 'u');
+$q->join('u.employeeDepartment', false, 'cross', 'd');
+$q->where('t.noteBy=u.id');
+$q->where('u.employeeDepartment', $department);
+$q->where($q->expr('t.daytime between [] and []'), [$start, $end]);
+$q->where('u.parentcopmany', $pid);
+```
