@@ -1,16 +1,13 @@
-This page is featuring various "awesome" queries that can be produced with DSQL. This page should show differences in DSQL flexibility compared to other query builders. Add some queries below:
+Query Builders from other frameworks have left way too many users forced to use "raw" queries. We take our
+"Any Query" commitment very seriously, so we [looked for developers in trouble](http://stackoverflow.com/search?q=%5Bquery-builder%5D+complex) and decided to make sure DSQL can be used in all of those cases.
 
-1. Assume existence of Connection $c. 
-2. Show DSQL code as well as produced SQL code. Indent everything nicely.
-3. Add description on what query does.
-4. Add title with good explanation, why this query is awesome.
+(Feel free to add more examples to this page, preferable based on a practical need)
 
 ## Composing sub-queries for where-in condition
 
-Problem: Perform query where field matches sub-select. Not many query builders support this, but some that do, typically use closure: http://stackoverflow.com/a/16815955/204819.
+Executing query where field matches sub-select. Not many query builders support this, but some that do, typically use closure: http://stackoverflow.com/a/16815955/204819.
 
-DSQL uses separate object instead:
-
+DSQL uses a different approach and defines sub-select as a separate object:
 ```
 function getExpiredUsers($c)
 {
@@ -27,7 +24,7 @@ The above code produces query:
 select count(*) from user where id in (select user_id from user_order)
 ```
 
-The awesomeness of DSQL is ability to "modify" your sub-query after it's created:
+The awesomeness of approach used by DSQL is ability to "modify" your sub-query after it's created:
 ```
 $users_with_big_orders = $c->table('user')
     ->where('id', getExpiredUsers($c)->where('amount','>',100))
@@ -49,7 +46,8 @@ Sometimes you need to select result from another query, e.g:
 SELECT COUNT(*) FROM 
  (SELECT * FROM abc GROUP BY col1) AS a;
 ```
-While other query builders struggle to offer an elegant solution (http://stackoverflow.com/a/24838367/204819), DSQL does offer awesomely simple way to do the task:
+
+A fellow developer was having a problem and was forced to use some complex internal hack (http://stackoverflow.com/a/24838367/204819). DSQL offers awesomely simple way to do the task:
 
 ```
 $q = $c->dsql()->table(
@@ -60,9 +58,9 @@ $q = $c->dsql()->table(
 
 ## Avoiding AND / OR hell
 
-In some queries you need to have AND/OR nested conditions and the way how "orWhere" method is implemented in some query builders make it difficult to produce a logical results. If you change the order of your "where" statement, you get a different result.
+In some queries you need to have AND/OR nested conditions and the way how "orWhere" method is implemented in most query builders make it difficult to produce a logical results - changing order of method calls also change the result you'll be getting from the query.
 
-DSQL is awesome because you can call "where" in any sequence and you always get the same result. So how would it deal with a query like described here: http://stackoverflow.com/q/22210447/204819?
+DSQL is awesome because you can methods in any sequence and you always get the same result. So how would it deal with a query like described here: http://stackoverflow.com/q/22210447/204819?
 
 ```
 select
@@ -78,8 +76,7 @@ where (
   ) and col1=?
 ```
 
-This actually is quite simple in DSQL:
-
+Here is DSQL code:
 ```
 $q = $c->dsql()->table('books')->field('count(*)', 'aggregate');
 $q -> join('appartments.appartment_id');
@@ -153,7 +150,7 @@ $q -> where($q->expr('{} between [] and []',['date','2015-01-01','2015-02-01']);
 
 ## Implementing IF expressions
 
-Yii query builder is having trouble with supporting complex expressions: http://stackoverflow.com/q/23108065/204819 for the query like this:
+Yii query builder is having trouble with supporting complex expressions too described by http://stackoverflow.com/q/23108065/204819:
 
 ```
 SELECT
@@ -187,9 +184,9 @@ $q->field(
   ), 'reportingSubjectName');
 ```
 
-## Symfony query builderconditions
+## Symfony query builder conditions
 
-Yet another developer in trouble and has to resort to raw queries in http://stackoverflow.com/questions/10290431/symfony2-query-builder-in-a-complex-way with the query:
+Yet another developer is in trouble and has to resort to raw queries in http://stackoverflow.com/questions/10290431/symfony2-query-builder-in-a-complex-way to build:
 
 ```
 SELECT
@@ -210,7 +207,8 @@ HAVING
   total_time > 0
 ```
 
-With DSQL this can be built nicely:
+With DSQL this can be built awesomely:
+
 ```
 $q = $c->dsql()->table('t');
 $q->field('sum(t.totaltime)','total_time');
