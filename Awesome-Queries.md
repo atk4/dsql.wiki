@@ -3,41 +3,6 @@ Query Builders from other frameworks have left way too many users forced to use 
 
 (Feel free to add more examples to this page, preferable based on a practical need)
 
-## Composing sub-queries for where-in condition
-
-Executing query where field matches sub-select. Not many query builders support this, but some that do, typically use closure: http://stackoverflow.com/a/16815955/204819.
-
-DSQL uses a different approach and defines sub-select as a separate object:
-```
-function getExpiredUsers($c)
-{
-    return $c->table('user_order')->field('user_id');
-}
-
-$users_with_orders = $c->table('user')
-    ->where('id', getExpiredUsers($c))
-    ->field('count(*)');
-```
-
-The above code produces query:
-```
-select count(*) from user where id in (select user_id from user_order)
-```
-
-The awesomeness of approach used by DSQL is ability to "modify" your sub-query after it's created:
-```
-$users_with_big_orders = $c->table('user')
-    ->where('id', getExpiredUsers($c)->where('amount','>',100))
-    ->field('count(*)');
-```
-
-Producing:
-```
-select count(*) from user where id in 
-   (select user_id from user_order and amount > 100)
-```
-
-Using object for a sub-query gives more flexibility to developer.
 
 ## Selecting from Sub-Query
 
@@ -220,3 +185,40 @@ $q->where('u.employeeDepartment', $department);
 $q->where($q->expr('t.daytime between [] and []'), [$start, $end]);
 $q->where('u.parentcopmany', $pid);
 ```
+
+
+## Composing sub-queries for where-in condition
+
+Executing query where field matches sub-select. Not many query builders support this, but some that do, typically use closure: http://stackoverflow.com/a/16815955/204819.
+
+DSQL uses a different approach and defines sub-select as a separate object:
+```
+function getUserWithOrders($c)
+{
+    return $c->table('user_order')->field('user_id');
+}
+
+$users_with_orders = $c->table('user')
+    ->where('id', getExpiredUsers($c))
+    ->field('count(*)');
+```
+
+The above code produces query:
+```
+select count(*) from user where id in (select user_id from user_order)
+```
+
+The awesomeness of approach used by DSQL is ability to "modify" your sub-query just while the main query is being created:
+```
+$users_with_big_orders = $c->table('user')
+    ->where('id', getExpiredUsers($c)->where('amount','>',100))
+    ->field('count(*)');
+```
+
+Producing:
+```
+select count(*) from user where id in 
+   (select user_id from user_order and amount > 100)
+```
+
+Using object for a sub-query gives more flexibility to developer.
