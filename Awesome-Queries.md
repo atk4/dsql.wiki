@@ -110,3 +110,43 @@ $q -> where($date_range);
 $q -> where('col1', $col);
 ```
 
+## Complex Join
+DSQL is awesome because it can express any query. Other query builders can struggle with complex queries as described in http://stackoverflow.com/questions/28211584/complex-join-in-laravel-query-builder:
+
+```
+select
+  r.counted,day (date) as day, month   (date) as month, year   (date)
+from
+  dates 
+left join (
+  select
+    created_at,COUNT(created_at) counted ,day (created_at) as day,
+    month  (created_at) as month, year (created_at) as year
+  from
+    analytics 
+  where
+    type = 1 and project_id = 1
+  group by
+    `year`, `month`, `day`
+  order by
+    `year` desc
+  ) r on `dates`.`date` = DATE_FORMAT(r.created_at, '%Y-%m-%d') 
+where
+  `date` between '2015-01-01' and '2015-02-01' 
+```
+
+It's quite simple to build this with DSQL:
+
+```
+$an = $c->dsql()->table('analytics')->where('type',1)->where('project_id',1);
+$an -> field([
+  'created_at', 'counted'=>'count(created_at)', 'day'=>'day(created_at)',
+  'month'=>'mounth(created_at)', 'year'=>'year(created_at)'
+]);
+$an -> group('year,month,day');
+$an -> order('year desc');
+
+$q = $c->dsql()->table('dates');
+$q -> join($an, $q->expr('{} = DATE_FORMAT({}, "%Y-%m-%d")',['dates.date', 'r.created_at']));
+$q -> where($q->expr('{} between [] and []',['date','2015-01-01','2015-02-01']);
+```
