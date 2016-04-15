@@ -101,7 +101,9 @@ $q -> join('appartments.appartment_id');
 
 $date_range = $q->orExpr();
 for ($i=1; $i<=3; $i++) {
-  $date_range->where( $q->andExpr()->where('date_ini<=',$di[$i])->where('date_fin>',$df[$i]) )
+  $date_range->where(
+    $q->andExpr()->where('date_ini<=',$di[$i])->where('date_fin>',$df[$i])
+  );
 }
 
 $q -> where($date_range);
