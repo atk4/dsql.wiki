@@ -7,7 +7,7 @@ This page is featuring various "awesome" queries that can be produced with DSQL.
 
 ## Composing sub-queries for where-in condition
 
-Problem: Perform query where field matches sub-select. Not many query builders support this, but some that do, typically use call-back: http://stackoverflow.com/a/16815955/204819.
+Problem: Perform query where field matches sub-select. Not many query builders support this, but some that do, typically use closure: http://stackoverflow.com/a/16815955/204819.
 
 DSQL uses separate object instead:
 
@@ -36,5 +36,10 @@ $users_with_big_orders = $c->table('user')
 
 Producing:
 ```
-select count(*) from user where id in (select user_id from user_order and amount > 100)
+select count(*) from user where id in 
+   (select user_id from user_order and amount > 100)
 ```
+
+Using object for a sub-query gives more flexibility to developer.
+
+## header
